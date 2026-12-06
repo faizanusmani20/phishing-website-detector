@@ -6,10 +6,9 @@
 <title>Phishing Website Detector — know the link before you click</title>
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;700;800&family=JetBrains+Mono:wght@400;600&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="styles.css" 
-<style>
-</style>
+<link rel="stylesheet" href="styles.css">
 </head>
+  
 <body class="classic">
 <div class="grid"></div>
 <div class="radar" aria-hidden="true"><i class="r1"></i><i class="r2"></i><i class="r3"></i><i class="r4"></i><i class="sw"></i></div>
@@ -63,7 +62,10 @@
 <tr><td>12</td><td>Punycode</td><td>Hostname contains xn--</td><td class="pts">+20</td></tr>
 <tr><td>13</td><td>Embedded redirect</td><td>Another http(s) link inside the URL</td><td class="pts">+15</td></tr></table></div>
 <div class="bands"><div style="flex:30;background:var(--low)">LOW 0–29</div><div style="flex:30;background:var(--med)">MEDIUM 30–59</div><div style="flex:40;background:var(--high)">HIGH 60–100</div></div>
-<div class="two" style="margin-top:22px"><div><h3>Algorithm</h3>
+
+<div class="two" style="margin-top:22px">
+<div>
+  <!-- <h3>Algorithm</h3>
 <pre>text = trim(input)
 if empty        -&gt; error
 if no "://"     -&gt; add https://
@@ -72,7 +74,8 @@ if no "." (and not localhost)
                 -&gt; error
 score = sum(points of fired rules)
 score = min(score, 100)
-High &gt;= 60 | Medium &gt;= 30 | Low</pre></div>
+High &gt;= 60 | Medium &gt;= 30 | Low</pre></div> -->
+  
 <div><h3>Known limitations</h3><ul style="color:var(--muted);font-size:14px;padding-left:18px">
 <li>IPv4 hosts also trigger the subdomain rule (four labels).</li>
 <li>One suspicious word scores the same as all seven.</li>
