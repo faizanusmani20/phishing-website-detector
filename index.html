@@ -1,0 +1,213 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Phishing Website Detector — know the link before you click</title>
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;700;800&family=JetBrains+Mono:wght@400;600&display=swap" rel="stylesheet">
+<style>
+:root{--bg:#070b14;--bg2:#0d1526;--card:#0f1a2e;--line:#1f3050;--ink:#e6edf7;--muted:#8fa1bd;--acc:#22d3ee;--acc2:#34d399;--low:#34d399;--med:#fbbf24;--high:#fb4a6a;--glow:#22d3ee33;--hdr:#070b14ee;
+--sans:Inter,system-ui,-apple-system,"Segoe UI",Arial,sans-serif;--mono:"JetBrains Mono",ui-monospace,Consolas,Menlo,monospace;
+box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px);color-scheme:dark}
+@media(prefers-color-scheme:light){:root:not([data-theme="dark"]){--bg:#f2f6fb;--bg2:#e6edf6;--card:#fff;--line:#cfdae9;--ink:#0d1b2e;--muted:#566a85;--acc:#0b87a6;--acc2:#05966b;--low:#05966b;--med:#b45309;--high:#d1244a;--glow:#0b87a622;--hdr:#f2f6fbee;color-scheme:light}}
+:root[data-theme="light"]{--bg:#f2f6fb;--bg2:#e6edf6;--card:#fff;--line:#cfdae9;--ink:#0d1b2e;--muted:#566a85;--acc:#0b87a6;--acc2:#05966b;--low:#05966b;--med:#b45309;--high:#d1244a;--glow:#0b87a622;--hdr:#f2f6fbee;color-scheme:light}
+*{box-sizing:border-box}
+html{height:auto;scroll-behavior:smooth;scroll-padding-top:calc(72px + env(safe-area-inset-top,0px))}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.6 var(--sans);overflow-x:hidden}
+body::before{content:"";position:fixed;inset:0 0 auto;height:env(safe-area-inset-top,0px);background:var(--hdr);z-index:60}
+.grid{position:fixed;inset:0;z-index:-1;background:radial-gradient(800px 420px at 70% -5%,var(--glow),transparent 70%),linear-gradient(var(--line) 1px,transparent 1px) 0 0/48px 48px,linear-gradient(90deg,var(--line) 1px,transparent 1px) 0 0/48px 48px;opacity:.55;-webkit-mask:radial-gradient(ellipse at 50% 0,#000 20%,transparent 75%);mask:radial-gradient(ellipse at 50% 0,#000 20%,transparent 75%)}
+a{color:var(--acc)}
+.bar{position:sticky;top:env(safe-area-inset-top,0px);z-index:50;display:flex;align-items:center;gap:14px;padding:12px max(18px,4vw);background:var(--hdr);backdrop-filter:blur(10px);border-bottom:1px solid var(--line)}
+.brand{display:flex;align-items:center;gap:9px;font-weight:800;color:var(--ink);text-decoration:none;white-space:nowrap}.brand span{color:var(--acc)}
+.bar nav{display:flex;gap:4px;margin-left:auto;overflow-x:auto}
+.bar nav a{color:var(--muted);text-decoration:none;font-size:14px;padding:6px 10px;border-radius:8px;white-space:nowrap}.bar nav a:hover{color:var(--ink);background:var(--bg2)}
+.pill{font:12px var(--mono);color:var(--acc2);border:1px solid var(--line);border-radius:20px;padding:4px 10px;white-space:nowrap}
+.pill i{display:inline-block;width:7px;height:7px;border-radius:50%;background:var(--acc2);margin-right:6px;animation:pulse 2s infinite}
+@keyframes pulse{50%{opacity:.25}}
+#theme,#mode{background:var(--bg2);color:var(--ink);border:1px solid var(--line);border-radius:8px;padding:6px 10px;cursor:pointer}
+main{max-width:1060px;margin:0 auto;padding:0 max(18px,4vw)}
+section{padding:56px 0 8px}
+.eyebrow{font:600 12px var(--mono);letter-spacing:.14em;color:var(--acc);text-transform:uppercase}
+h1{font-size:clamp(34px,6vw,62px);line-height:1.05;margin:10px 0 14px;font-weight:800;letter-spacing:-.02em}
+h1 em{font-style:normal;background:linear-gradient(90deg,var(--acc),var(--acc2));-webkit-background-clip:text;background-clip:text;color:transparent}
+h2{font-size:clamp(24px,3.4vw,34px);margin:6px 0 10px;letter-spacing:-.01em}
+.lead{color:var(--muted);max-width:640px;font-size:18px}
+.console{max-width:780px;margin:26px auto 0;background:var(--card);border:1px solid var(--line);border-radius:16px;padding:18px;box-shadow:0 20px 60px #0004;transition:box-shadow .2s,border-color .2s}
+.console:focus-within{border-color:var(--acc);box-shadow:0 0 0 4px var(--glow),0 20px 60px #0004}
+.lbl{font:600 11px var(--mono);letter-spacing:.12em;color:var(--muted);margin-bottom:8px;display:block}
+.row{display:flex;gap:10px;flex-wrap:wrap}
+.field{flex:1 1 280px;display:flex;align-items:center;gap:10px;background:var(--bg);border:1px solid var(--line);border-radius:10px;padding:0 14px}
+.field b{color:var(--acc);font-family:var(--mono)}
+input{flex:1;min-width:0;background:transparent;border:0;outline:0;color:var(--ink);font:16px var(--mono);padding:14px 0}
+button{font:600 15px var(--sans);cursor:pointer;border-radius:10px;border:1px solid var(--line);padding:13px 20px;background:var(--bg2);color:var(--ink)}
+button.go{background:linear-gradient(135deg,var(--acc),var(--acc2));color:#04121c;border:0}
+button:hover{filter:brightness(1.1)}button:focus-visible,a:focus-visible,input:focus-visible{outline:2px solid var(--acc);outline-offset:2px}
+.err{color:var(--high);font-size:14px;margin:8px 0 0;display:none}
+.chips{display:flex;flex-wrap:wrap;gap:7px;margin-top:12px}
+.chips button{padding:5px 11px;font:12px var(--mono);border-radius:16px;color:var(--muted)}.chips button:hover{color:var(--acc);border-color:var(--acc)}
+.stats{display:flex;gap:26px;flex-wrap:wrap;margin-top:22px;color:var(--muted);font-size:14px}.stats b{display:block;font:700 22px var(--mono);color:var(--ink)}
+#out{margin-top:20px}
+.scan{position:relative;overflow:hidden;background:var(--card);border:1px solid var(--line);border-radius:16px;padding:26px;font:14px var(--mono);color:var(--acc)}
+.scan::after{content:"";position:absolute;left:0;right:0;height:2px;background:var(--acc);box-shadow:0 0 18px var(--acc);animation:sweep 1s linear infinite}
+@keyframes sweep{from{top:0}to{top:100%}}
+.res{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:22px;display:grid;grid-template-columns:170px 1fr;gap:24px;border-left:4px solid var(--c)}
+.gauge{position:relative;width:160px;height:160px;margin:auto}
+.gauge svg{transform:rotate(-90deg);width:100%;height:100%}
+.gauge circle{fill:none;stroke-width:9;stroke-linecap:round}.gauge .tr{stroke:var(--line)}
+.gauge .fg{stroke:var(--c);stroke-dasharray:326.7;stroke-dashoffset:326.7;transition:stroke-dashoffset 1s cubic-bezier(.2,.8,.2,1);filter:drop-shadow(0 0 6px var(--c))}
+.num{position:absolute;inset:0;display:grid;place-content:center;text-align:center;font:700 40px var(--mono)}.num small{font-size:12px;color:var(--muted)}
+.badge{display:inline-block;padding:4px 13px;border-radius:20px;font:700 13px var(--mono);letter-spacing:.08em;color:#04121c;background:var(--c)}
+.Low{--c:var(--low)}.Medium{--c:var(--med)}.High{--c:var(--high)}
+.anat{font:14px/1.7 var(--mono);background:var(--bg);border:1px solid var(--line);border-radius:10px;padding:10px 12px;margin:12px 0;word-break:break-all}
+.anat .h{color:var(--acc);font-weight:600}.anat .d{color:var(--muted)}.anat mark{background:#fb4a6a33;color:var(--high);border-radius:4px;padding:0 2px}
+.tiles{grid-column:1/-1;display:grid;grid-template-columns:repeat(auto-fill,minmax(200px,1fr));gap:10px}
+.tile{border:1px solid var(--line);border-radius:12px;padding:11px 13px;background:var(--bg);display:flex;flex-direction:column;gap:2px;font-size:14px}
+.tile small{font:600 11px var(--mono);letter-spacing:.08em;color:var(--low)}.tile.on{border-color:var(--high);background:#fb4a6a14}.tile.on small{color:var(--high)}
+.tile span{font:12px var(--mono);color:var(--muted)}
+.advice{grid-column:1/-1;margin:0;padding:12px 14px;border-radius:10px;background:var(--bg);border:1px dashed var(--c);font-size:15px}
+ul.why{margin:8px 0 0;padding-left:20px}
+.cards{display:grid;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));gap:12px;margin-top:18px}
+.cd{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:16px;transition:transform .2s,border-color .2s}.cd:hover{transform:translateY(-3px);border-color:var(--acc)}
+.cd b{font:700 12px var(--mono);color:var(--acc)}.cd h3{margin:4px 0;font-size:17px}.cd p{margin:0;color:var(--muted);font-size:14px}
+.scr{overflow-x:auto;margin-top:16px;border:1px solid var(--line);border-radius:12px;background:var(--card)}
+table{border-collapse:collapse;width:100%;font-size:14px;min-width:520px}th,td{padding:10px 14px;text-align:left;border-bottom:1px solid var(--line)}th{font:600 11px var(--mono);letter-spacing:.1em;color:var(--muted)}tr:last-child td{border:0}
+.pts{font-family:var(--mono);color:var(--acc);font-weight:600}
+.bands{display:flex;height:34px;border-radius:10px;overflow:hidden;margin-top:18px;font:700 12px var(--mono);color:#04121c}.bands div{display:grid;place-items:center}
+.pass{color:var(--low);font-weight:700;font-family:var(--mono)}.fail{color:var(--high);font-weight:700;font-family:var(--mono)}
+pre{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:14px;overflow-x:auto;font:13px/1.6 var(--mono);color:var(--muted)}
+.two{display:grid;grid-template-columns:1fr 1fr;gap:18px}
+footer{margin-top:64px;border-top:1px solid var(--line);padding:26px 0 40px;color:var(--muted);font-size:14px}
+.radar{position:fixed;right:-24vmin;top:-10vmin;width:96vmin;height:96vmin;z-index:-1;pointer-events:none;opacity:.6;--rc:var(--acc);--sp:24s}
+.radar i{position:absolute;border-radius:50%;transition:border-color .6s}
+.radar .r1{inset:0;border:1px dashed var(--rc);animation:spin var(--sp) linear infinite}
+.radar .r2{inset:11%;border:2px dotted var(--rc);animation:spin calc(var(--sp)*.7) linear infinite reverse}
+.radar .r3{inset:27%;border:1px solid var(--rc);box-shadow:0 0 50px var(--rc) inset;opacity:.5}
+.radar .r4{inset:44%;background:radial-gradient(circle,var(--rc),transparent 70%);opacity:.35;animation:pulse 2.4s infinite}
+.radar .sw{inset:0;background:conic-gradient(from 0deg,transparent 0 80%,var(--rc) 100%);opacity:.3;animation:spin calc(var(--sp)*.25) linear infinite}
+@keyframes spin{to{transform:rotate(360deg)}}
+@media(max-width:720px){.res{grid-template-columns:1fr}.two{grid-template-columns:1fr}.pill{display:none}.bar nav a{padding:6px 8px}}
+#mode{font-size:13px;white-space:nowrap}
+/* Classic view: the original single-card look */
+body.classic{--bg:#eef3f8;--bg2:#e3ebf3;--card:#fff;--line:#d3dde8;--ink:#1c2733;--muted:#5b6570;--acc:#1769aa;--acc2:#1769aa;--low:#2e8b57;--med:#d98e04;--high:#c0392b;--hdr:#eef3f8ee;--sans:Arial,Helvetica,sans-serif;--mono:Arial,Helvetica,sans-serif;color-scheme:light}
+body.classic .grid,body.classic .radar,body.classic .gauge,body.classic .tiles,body.classic .advice,body.classic .anat,body.classic .pill,body.classic .stats,body.classic .eyebrow{display:none}
+body.classic #scan{text-align:center}
+body.classic h1{color:#123b66;font-size:32px;letter-spacing:0;margin:0 0 6px}
+body.classic h1 em{background:none;-webkit-text-fill-color:currentColor;color:inherit}
+body.classic h2,body.classic h3{color:#123b66}
+body.classic .lead{font-size:16px;max-width:none;color:#1c2733;margin:0 auto}
+body.classic .console{text-align:left;max-width:680px;border:0;border-radius:14px;padding:28px;box-shadow:0 5px 22px #0001}
+body.classic .console:focus-within{border:0;box-shadow:0 5px 22px #0001}
+body.classic .lbl{position:absolute;left:-9999px}
+body.classic .field{background:#fff;border:1px solid #bbc7d3;border-radius:8px;padding:0 12px}
+body.classic .field b{display:none}
+body.classic input{font:16px Arial,Helvetica,sans-serif;padding:12px 0;color:#1c2733}
+body.classic button.go{background:#1769aa;color:#fff;border:0;border-radius:8px}
+body.classic #clr{background:#6b7785;color:#fff;border:0;border-radius:8px}
+body.classic .chips button{background:#fff;color:#5b6570;border-color:#bbc7d3}
+body.classic #out{margin:20px 0 0}
+body.classic .res{display:block;border:0;border-radius:9px;background:#f5f8fb;padding:16px}
+body.classic .scan{background:#f5f8fb;border:0;color:#5b6570}
+body.classic .badge{color:#fff;border-radius:20px;padding:4px 12px;font:700 15px Arial,Helvetica,sans-serif;letter-spacing:0;vertical-align:middle}
+body.classic .bands div,body.classic .pts{color:#fff}
+body.classic .pts{color:#1769aa}
+body.classic .cd:hover{border-color:#1769aa}
+@media(max-width:560px){.brand{font-size:14px}.brand svg{width:22px;height:22px}}
+@media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important;scroll-behavior:auto!important}}
+</style>
+</head>
+<body class="classic">
+<div class="grid"></div>
+<div class="radar" aria-hidden="true"><i class="r1"></i><i class="r2"></i><i class="r3"></i><i class="r4"></i><i class="sw"></i></div>
+<header class="bar">
+<a class="brand" href="#top"><svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" style="color:var(--acc)"><path d="M12 2l8 3v6c0 5-3.4 9-8 11-4.6-2-8-6-8-11V5l8-3z"/><path d="M8.5 12l2.5 2.5 4.5-5"/></svg>Phishing Website <span>Detector</span></a>
+<nav><a href="#scan">Scanner</a><a href="#how">How it works</a><a href="#rules">Rules</a><a href="#lab">Test lab</a><a href="#about">About</a></nav>
+<span class="pill"><i></i>Runs in your browser</span><button id="mode" type="button">Cyber view</button><button id="theme" type="button" aria-label="Toggle theme">◐</button>
+</header>
+<main id="top">
+<section id="scan" style="padding-top:44px">
+<div class="eyebrow">Rule-based URL risk scoring</div>
+<h1>Phishing Website <em>Detector</em></h1>
+<p class="lead">Enter a URL to review basic warning indicators. Thirteen transparent rules explain the result, without ever opening the website.</p>
+<form class="console" id="f" autocomplete="off">
+<label class="lbl" for="u">URL INPUT</label>
+<div class="row"><div class="field"><b>›</b><input id="u" type="text" placeholder="https://example.com" spellcheck="false" autocapitalize="off"></div>
+<button class="go" type="submit">Analyze URL</button><button type="button" id="clr">Clear</button></div>
+<p class="err" id="ce" role="alert">Please type a URL or domain first.</p>
+<div class="chips" id="chips" aria-label="Sample URLs"></div>
+<div id="out" aria-live="polite"></div>
+</form>
+<div class="stats"><div><b>13</b>scoring rules</div><div><b>0</b>bytes stored</div><div><b>&lt;1 ms</b>per analysis</div><div><b>15</b>automated tests</div></div>
+</section>
+
+<section id="how">
+<div class="eyebrow">The user’s journey</div><h2>Five stages, one honest answer</h2>
+<p class="lead">An advisor, not a blocker: you see every reason and stay in control.</p>
+<div class="cards">
+<div class="cd"><b>01 RECEIVE</b><h3>Unexpected link?</h3><p>Pause. Copy it, do not click it.</p></div>
+<div class="cd"><b>02 INSPECT</b><h3>Parse the address</h3><p>Scheme, host and labels are split out as text only.</p></div>
+<div class="cd"><b>03 ANALYSE</b><h3>Apply 13 rules</h3><p>Each warning sign adds fixed points, capped at 100.</p></div>
+<div class="cd"><b>04 INTERPRET</b><h3>Read the reasons</h3><p>Low, Medium or High, with a plain-language list.</p></div>
+<div class="cd"><b>05 ACT</b><h3>You decide</h3><p>Open, ignore or report. The judgement is yours.</p></div>
+</div>
+</section>
+
+<section id="rules">
+<div class="eyebrow">Transparent by design</div><h2>Scoring rules &amp; risk bands</h2>
+<div class="scr"><table><tr><th>#</th><th>INDICATOR</th><th>RULE</th><th>POINTS</th></tr>
+<tr><td>1</td><td>HTTPS absent</td><td>Scheme is not https</td><td class="pts">+15</td></tr>
+<tr><td>2</td><td>Host is an IP address</td><td>Host is a valid IP</td><td class="pts">+20</td></tr>
+<tr><td>3</td><td>Long URL</td><td>More than 75 characters</td><td class="pts">+10</td></tr>
+<tr><td>4</td><td>Many subdomains</td><td>More than 3 hostname labels</td><td class="pts">+10</td></tr>
+<tr><td>5</td><td>Suspicious words</td><td>login, verify, update, secure, account, banking, password</td><td class="pts">+10</td></tr>
+<tr><td>6</td><td>@ symbol</td><td>@ appears in the URL</td><td class="pts">+15</td></tr>
+<tr><td>7</td><td>Hyphen in hostname</td><td>Host contains “-”</td><td class="pts">+5</td></tr>
+<tr><td>8</td><td>URL shortener</td><td>bit.ly, tinyurl.com, t.co, goo.gl, is.gd, cutt.ly, ow.ly</td><td class="pts">+15</td></tr>
+<tr><td>9</td><td>Brand impersonation</td><td>Well-known brand name inside a domain that is not the brand’s own</td><td class="pts">+30</td></tr>
+<tr><td>10</td><td>Look-alike spelling</td><td>Domain is a near-misspelling of a brand (paypa1, g00gle)</td><td class="pts">+30</td></tr>
+<tr><td>11</td><td>Risky domain ending</td><td>.tk, .xyz, .top, .click, .zip and similar</td><td class="pts">+15</td></tr>
+<tr><td>12</td><td>Punycode</td><td>Hostname contains xn--</td><td class="pts">+20</td></tr>
+<tr><td>13</td><td>Embedded redirect</td><td>Another http(s) link inside the URL</td><td class="pts">+15</td></tr></table></div>
+<div class="bands"><div style="flex:30;background:var(--low)">LOW 0–29</div><div style="flex:30;background:var(--med)">MEDIUM 30–59</div><div style="flex:40;background:var(--high)">HIGH 60–100</div></div>
+<div class="two" style="margin-top:22px"><div><h3>Algorithm</h3>
+<pre>text = trim(input)
+if empty        -&gt; error
+if no "://"     -&gt; add https://
+host = lower(hostname)
+if no "." (and not localhost)
+                -&gt; error
+score = sum(points of fired rules)
+score = min(score, 100)
+High &gt;= 60 | Medium &gt;= 30 | Low</pre></div>
+<div><h3>Known limitations</h3><ul style="color:var(--muted);font-size:14px;padding-left:18px">
+<li>IPv4 hosts also trigger the subdomain rule (four labels).</li>
+<li>One suspicious word scores the same as all seven.</li>
+<li>Words match inside text (“updates” matches “update”).</li>
+<li>It reads the address text only. It cannot check reputation databases or page content, so a brand-new phishing site on a clean-looking domain can still pass.</li>
+<li>A bare domain is always analysed as https.</li>
+<li>Thresholds are fixed design values, not probabilities.</li></ul></div></div>
+</section>
+
+<section id="lab">
+<div class="eyebrow">Evidence</div><h2>Live test lab</h2>
+<p class="lead">15 automated checks run in your browser against the live analysis engine, so you can verify the results yourself.</p>
+<p style="display:flex;gap:14px;align-items:center;flex-wrap:wrap"><button id="run" type="button">Run tests again</button><strong id="sum" class="pass"></strong></p>
+<div class="scr"><table id="tt"></table></div>
+</section>
+
+<section id="about">
+<div class="eyebrow">About</div><h2>Security you can understand</h2>
+<p class="lead">Phishing Website Detector is a rule-based URL risk scanner that helps anyone judge a link before opening it. Every verdict comes with plain-language reasons, and the analysis runs entirely in your browser: no accounts, no tracking, nothing stored.</p>
+<div class="cards"><div class="cd"><b>PRIVACY</b><h3>Nothing leaves</h3><p>The URL is only read as text: never opened, sent or stored.</p></div>
+<div class="cd"><b>SAFETY</b><h3>No injection</h3><p>Results are written as plain text, so input can never run as HTML.</p></div>
+<div class="cd"><b>HONESTY</b><h3>Not a verdict</h3><p>Rule-based. False positives and false negatives are possible.</p></div>
+<div class="cd"><b>ROADMAP</b><h3>Coming next</h3><p>Reputation feeds, a trained classifier, a browser extension.</p></div></div>
+</section>
+</main>
+<footer><main>Advisory tool only. A low score does not guarantee a safe website. © 2026 Phishing Website Detector. All rights reserved.</main></footer>
+
+<script>
+
+</script>
+</body>
+</html>
